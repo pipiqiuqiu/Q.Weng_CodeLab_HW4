@@ -2,7 +2,6 @@ using UnityEngine;
 
 public class LargeAsteroid : MonoBehaviour
 {
-    public Transform player;
     public float detectDistance;
     public float startSpeed;
     public float speed;
@@ -10,7 +9,7 @@ public class LargeAsteroid : MonoBehaviour
     private bool isMovingToRandomPosition = false;
     private Vector3 randomPosition;
     
-    
+    public Transform player;
     
     // Start is called once before the first execution of Update after the MonoBehaviour is created
     void Start()
@@ -18,9 +17,29 @@ public class LargeAsteroid : MonoBehaviour
         speed = startSpeed;
         SetRandomPostion();
     }
-
-    // Update is called once per frame
+    
     void Update()
+    {
+
+        MovingToRandomPosition();
+        FollowingThePlayer();
+        
+       
+    }
+    
+    void SetRandomPostion()
+    {
+        Vector3 bottomLeft = Camera.main.ViewportToWorldPoint(new Vector3(0, 0, 10));
+
+        Vector3 topRight = Camera.main.ViewportToWorldPoint(new Vector3(1, 1, 10));
+
+        float randomX = Random.Range(bottomLeft.x, topRight.x);
+        float randomY = Random.Range(bottomLeft.y, topRight.y);
+
+        randomPosition = new Vector3(randomX, randomY, transform.position.z);
+    }
+
+    void MovingToRandomPosition()
     {
         float distance = Vector3.Distance(player.position, transform.position);
         
@@ -38,6 +57,12 @@ public class LargeAsteroid : MonoBehaviour
 
             return;
         }
+    }
+
+    void FollowingThePlayer()
+    {
+        
+        float distance = Vector3.Distance(player.position, transform.position);
         
         if (!isFollowing && distance <= detectDistance)
         {
@@ -62,16 +87,8 @@ public class LargeAsteroid : MonoBehaviour
         }
     }
     
-    void SetRandomPostion()
+    public void SetPlayer(Transform target)
     {
-        Vector3 bottomLeft = Camera.main.ViewportToWorldPoint(new Vector3(0, 0, 10));
-
-        Vector3 topRight = Camera.main.ViewportToWorldPoint(new Vector3(1, 1, 10));
-
-        float randomX = Random.Range(bottomLeft.x, topRight.x);
-        float randomY = Random.Range(bottomLeft.y, topRight.y);
-
-        randomPosition = new Vector3(randomX, randomY, transform.position.z);
+        player = target;
     }
-    
 }

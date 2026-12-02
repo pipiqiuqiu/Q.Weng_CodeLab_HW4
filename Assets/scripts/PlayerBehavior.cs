@@ -30,6 +30,29 @@ public class PlayerBehaviour : MonoBehaviour
    
     void Update()
     {
+       
+        movement();
+        SpaceConstraint();
+        
+    }
+    
+    void OnTriggerEnter(Collider other)
+    {
+        if (other.gameObject.tag == "Asteroid")
+        {
+            TouchedSomething();
+           
+        }
+        
+        if (other.gameObject.tag == "SpeedUpBox")
+        {
+            SpeedUpBox();
+        }
+        
+    }
+
+    void movement()
+    {
         Vector3 playerPosition = transform.position;
         if (upButton.IsPressed())
         {
@@ -49,14 +72,15 @@ public class PlayerBehaviour : MonoBehaviour
         }
         //player begin to move
         transform.position = playerPosition;
-        
+    }
+
+    void SpaceConstraint()
+    {
         Vector3 bottomLeft = Camera.main.ViewportToWorldPoint(new Vector3(0, 0, 10));
         Vector3 topRight = Camera.main.ViewportToWorldPoint(new Vector3(1, 1, 10));
 
         //playerPosition.x = Mathf.Clamp(playerPosition.x, bottomLeft.x, topRight.x);
         //playerPosition.y = Mathf.Clamp(playerPosition.y, bottomLeft.y, topRight.y);
-
-        transform.position = playerPosition;
 
         if (transform.position.y > topRight.y ||  transform.position.y < bottomLeft.y || 
             transform.position.x > topRight.x ||  transform.position.x < bottomLeft.x)
@@ -66,29 +90,21 @@ public class PlayerBehaviour : MonoBehaviour
             transform.position = StartPosition;
             speedUpBox.ResetPostion();
         }
+    }
 
-    }
-    
-    void OnTriggerEnter(Collider other)
+    void TouchedSomething()
     {
-        if (other.gameObject.tag == "Asteroid")
-        {
-            myCDPlayer.Play();
-            Debug.Log("Touched something");
+        myCDPlayer.Play();
+        Debug.Log("Touched something");
             
-            speedUpBox.gameObject.SetActive(true);
-            transform.position = StartPosition;
-            speedUpBox.ResetPostion();
-            speed = StartSpeed;
-        }
-        
-        if (other.gameObject.tag == "SpeedUpBox")
-        {
-            speed = 2*StartSpeed;
-        }
-        
+        speedUpBox.gameObject.SetActive(true);
+        transform.position = StartPosition;
+        speedUpBox.ResetPostion();
+        speed = StartSpeed;
     }
-    
-    
-    
+
+    void SpeedUpBox()
+    {
+        speed = 2*StartSpeed;
+    }
 }
